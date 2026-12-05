@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: raw_shop
+    description: Synthetic e-commerce data loaded from S3 with COPY (append-only, batches 1 and 2).
+    database: analytics
+    schema: raw_shop
+    config:
+      # Generous thresholds: the data is static, so this is a demo of `dbt source freshness`.
+      freshness:
+        warn_after: {count: 90, period: day}
+        error_after: {count: 365, period: day}
+    tables:
+      # customers, products and stores have no load timestamp and change rarely,
+      # so a freshness check on them would only measure the 2022-2024 signup dates.
+      - name: customers
+        config:
+          freshness: null
+      - name: products
+        config:
+          freshness: null
+      - name: stores
+        config:
+          freshness: null
+      - name: orders
+        config:
+          loaded_at_field: updated_at
+      - name: order_items
+        config:
+          loaded_at_field: updated_at
+      - name: payments
+        config:
+          loaded_at_field: updated_at
+      - name: web_events
+        config:
+          loaded_at_field: event_ts

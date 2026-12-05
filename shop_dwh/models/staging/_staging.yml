@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: One row per customer (latest version). Invalid emails are set to NULL.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: email
+        description: Lower-cased, NULL when malformed or missing in the source.
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: loyalty_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [bronze, silver, gold, platinum]
+
+  - name: stg_products
+    description: One row per product (latest version, so batch 2 price changes are applied).
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: unit_price
+        data_tests: [not_null]
+
+  - name: stg_stores
+    columns:
+      - name: store_id
+        data_tests: [unique, not_null]
+
+  - name: stg_orders
+    description: One row per order (latest status). Orphan customers and negative totals are flagged by tests.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config: {severity: warn}
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stores')
+                field: store_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [placed, shipped, delivered, cancelled, returned]
+      - name: has_negative_total
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [false]
+                quote: false
+              config: {severity: warn}
+
+  - name: stg_order_items
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [success, failed, refunded, pending]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+
+  - name: stg_web_events
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [page_view, product_view, search, add_to_cart, remove_from_cart, checkout_start, purchase]
