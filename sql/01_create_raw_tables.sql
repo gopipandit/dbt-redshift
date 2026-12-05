@@ -3,11 +3,6 @@
 
 CREATE SCHEMA IF NOT EXISTS raw_shop;
 
--- Access: data engineers read raw (dbt reads it as sources) and may create dbt schemas
-GRANT CREATE ON DATABASE analytics TO GROUP redshift_de;
-GRANT USAGE ON SCHEMA raw_shop TO GROUP redshift_de;
-ALTER DEFAULT PRIVILEGES IN SCHEMA raw_shop GRANT SELECT ON TABLES TO GROUP redshift_de;
-
 -- Raw tables use default (AUTO) distribution and sort keys on purpose:
 -- the tuning experiments happen later on the dbt mart tables.
 

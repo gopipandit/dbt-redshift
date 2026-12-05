@@ -34,8 +34,15 @@ models:
     staging:
       +materialized: view
       +schema: staging
+      +post-hook:
+        - "GRANT ALL ON TABLE {{ this }} TO GROUP redshift_de;"
     intermediate:
       +materialized: ephemeral
+    +post-hook:
+        - "GRANT ALL ON TABLE {{ this }} TO GROUP redshift_de;"
     marts:
       +materialized: table
       +schema: marts
+      +post-hook:
+        - "GRANT ALL ON TABLE {{ this }} TO GROUP redshift_de;"
+        - "GRANT SELECT ON TABLE {{ this }} TO GROUP redshift_da;"

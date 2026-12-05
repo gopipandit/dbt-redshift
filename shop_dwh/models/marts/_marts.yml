@@ -30,10 +30,16 @@ models:
                 field: product_id
 
   - name: dim_customers
-    description: One row per customer with lifetime metrics and activity status.
+    description: SCD Type 2 customer dimension (one row per customer version) with lifetime metrics and activity status.
     columns:
-      - name: customer_id
+      - name: customer_sk
         data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: is_current
+        data_tests: [not_null]
       - name: customer_status
         data_tests:
           - accepted_values:
@@ -41,10 +47,16 @@ models:
                 values: [active, lapsed, never_ordered]
 
   - name: dim_products
-    description: One row per product with sales totals.
+    description: SCD Type 2 product dimension (one row per product version) with sales totals.
     columns:
-      - name: product_id
+      - name: product_sk
         data_tests: [unique, not_null]
+      - name: product_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: is_current
+        data_tests: [not_null]
 
   - name: dim_stores
     columns:

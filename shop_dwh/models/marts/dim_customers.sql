@@ -1,6 +1,6 @@
--- Grain: one row per customer, with lifetime order metrics.
+-- Grain: SCD Type 2 — one row per customer version (valid_from to valid_to).
 with customers as (
-    select * from {{ ref('stg_customers') }}
+    select * from {{ ref('snap_customers') }}
 ),
 
 order_stats as (
@@ -19,6 +19,7 @@ latest as (
 )
 
 select
+    c.dbt_scd_id                               as customer_sk,
     c.customer_id,
     c.full_name,
     c.email,
@@ -35,7 +36,10 @@ select
         when s.lifetime_orders is null then 'never_ordered'
         when s.last_order_ts >= {{ dbt.dateadd('day', -90, 'latest.ts') }} then 'active'
         else 'lapsed'
-    end                                        as customer_status
+    end                                        as customer_status,
+    c.dbt_valid_from                           as valid_from,
+    c.dbt_valid_to                             as valid_to,
+    (c.dbt_valid_to is null)                   as is_current
 from customers as c
 left join order_stats as s
     on c.customer_id = s.customer_id
